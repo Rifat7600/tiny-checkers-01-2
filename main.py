@@ -58,11 +58,12 @@ def ev(b,s):
    elif 2<=f<=5 and 2<=r<=5:v+=4
    t+=v if p>0 else-v
  return t*s
-ND=[0];LIM=15000;TT={}
+ND=[0];LIM=20000;TT={}
 class A(Exception):pass
-def S(b,s,d,a,be):
+def S(b,s,d,a,be,nc):
  ND[0]+=1
  if ND[0]>LIM:raise A
+ if nc>=40:return 0
  ms=gen(b,s)
  if not ms:return-9999-d
  if d<=0:
@@ -70,7 +71,7 @@ def S(b,s,d,a,be):
   if v>=be:return v
   a=max(a,v)
   if abs(ms[0][1]//4-ms[0][0]//4)!=2:return a
- k=(tuple(b),s,d);e=TT.get(k);a0=a;be0=be
+ k=(tuple(b),s,d,nc);e=TT.get(k);a0=a;be0=be
  if e and e[2]>=d:
   if e[1]==0:return e[0]
   if e[1]==1 and e[0]>=be:return e[0]
@@ -79,22 +80,25 @@ def S(b,s,d,a,be):
   if e[1]==2:be=min(be,e[0])
  bm=None
  for m in sorted(ms,key=lambda m:(m!=e[3]if e else 1,-len(m))):
-  v=-S(app(b,m),-s,d-1,-be,-a)
+  n2=0 if abs(m[1]//4-m[0]//4)==2 else nc+1
+  v=-S(app(b,m),-s,d-1,-be,-a,n2)
   if v>=be:
    TT[k]=(v,1,d,m);return v
   if v>a:a=v;bm=m
  TT[k]=(a,0 if a>a0 and a<be0 else(2 if a<=a0 else 1),d,bm)
  return a
-def best(b,s):
+def best(b,s,nc):
  ms=gen(b,s)
  if len(ms)==1:return ms[0]
- bm=ms[0];ND[0]=0
+ bm=ms[0];bv=-10**9;ND[0]=0
  for d in range(1,9):
   try:
-   lo=-10**9
-   for m in ms:
-    v=-S(app(b,m),-s,d-1,-10**9,-lo)
+   lo=bv
+   for m in[bm]+[x for x in ms if x!=bm]:
+    n2=0 if abs(m[1]//4-m[0]//4)==2 else nc+1
+    v=-S(app(b,m),-s,d-1,-10**9,-lo,n2)
     if v>lo:lo=v;bm=m
+   bv=lo
   except A:break
  return bm
 def main():
@@ -108,8 +112,8 @@ def main():
    continue
   er=0
   while g.get('status')=='your_move':
-   b=parse(g['position']);s=1 if g['position'].split()[1]=='b' else-1
-   mv=''.join(nm(i)for i in best(b,s))
+   b=parse(g['position']);ps=g['position'].split();s=1 if ps[1]=='b' else-1
+   mv=''.join(nm(i)for i in best(b,s,int(ps[2])))
    r=post('/move',{'game':g['game'],'move':mv})
    if 'err'in r:
     lm=g.get('legal_moves')or[]
