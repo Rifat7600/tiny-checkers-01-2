@@ -60,7 +60,7 @@ def ev(b,s,nm):
  t+=3*nm
  if c<=8:t+=a//3
  return t*s
-ND=[0];LIM=40000;TT={}
+ND=[0];LIM=50000;TT={};K=[0]*18
 class A(Exception):pass
 def S(b,s,d,a,be,nc):
  ND[0]+=1
@@ -80,12 +80,15 @@ def S(b,s,d,a,be,nc):
   if e[1]==2 and e[0]<=a:return e[0]
   if e[1]==1:a=max(a,e[0])
   if e[1]==2:be=min(be,e[0])
- bm=None
- for m in sorted(ms,key=lambda m:(m!=e[3]if e else 1,-len(m))):
+ bm=None;km=(K[2*d],K[2*d+1])if d>0 else(0,0)
+ for m in sorted(ms,key=lambda m:(m!=e[3]if e else 1,m not in km,-len(m))):
   n2=0 if abs(m[1]//4-m[0]//4)==2 else nc+1
   v=-S(app(b,m),-s,d-1,-be,-a,n2)
   if v>=be:
-   TT[k]=(v,1,d,m);return v
+   TT[k]=(v,1,d,m)
+   if d>0 and len(m)==2:
+    if K[2*d]!=m:K[2*d+1]=K[2*d];K[2*d]=m
+   return v
   if v>a:a=v;bm=m
  TT[k]=(a,0 if a>a0 and a<be0 else(2 if a<=a0 else 1),d,bm)
  return a
