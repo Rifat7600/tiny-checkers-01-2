@@ -54,13 +54,13 @@ def ev(b,s,nm):
  for i,p in enumerate(b):
   if p:
    c+=1;r=i//4;f=i%4*2+(r&1);v=100 if abs(p)==1 else 130;u=v
-   if abs(p)==1:v+=(r if p>0 else 7-r)*4+(6 if(r==0 and p>0)or(r==7 and p<0)else 0)+(3 if 2<=f<=5 else 0)
+   if abs(p)==1:v+=(r if p>0 else 7-r)*2+(6 if(r==0 and p>0)or(r==7 and p<0)else 0)+(3 if 2<=f<=5 else 0)
    elif 2<=f<=5 and 2<=r<=5:v+=4
    t+=v if p>0 else-v;a+=u if p>0 else-u
  t+=3*nm
  if c<=8:t+=a//3
  return t*s
-ND=[0];LIM=60000;TT={}
+ND=[0];LIM=40000;TT={}
 class A(Exception):pass
 def S(b,s,d,a,be,nc):
  ND[0]+=1
