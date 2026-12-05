@@ -49,16 +49,18 @@ def app(b,pt):
  r=pt[-1]//4
  if abs(v)==1 and(r==7 if v>0 else r==0):c[pt[-1]]=2*(1 if v>0 else-1)
  return c
-def ev(b,s):
- t=0
+def ev(b,s,nm):
+ t=0;a=0;c=0
  for i,p in enumerate(b):
   if p:
-   r=i//4;f=i%4*2+(r&1);v=100 if abs(p)==1 else 130
+   c+=1;r=i//4;f=i%4*2+(r&1);v=100 if abs(p)==1 else 130;u=v
    if abs(p)==1:v+=(r if p>0 else 7-r)*4+(6 if(r==0 and p>0)or(r==7 and p<0)else 0)+(3 if 2<=f<=5 else 0)
    elif 2<=f<=5 and 2<=r<=5:v+=4
-   t+=v if p>0 else-v
+   t+=v if p>0 else-v;a+=u if p>0 else-u
+ t+=3*nm
+ if c<=8:t+=a//3
  return t*s
-ND=[0];LIM=20000;TT={}
+ND=[0];LIM=40000;TT={}
 class A(Exception):pass
 def S(b,s,d,a,be,nc):
  ND[0]+=1
@@ -67,7 +69,7 @@ def S(b,s,d,a,be,nc):
  ms=gen(b,s)
  if not ms:return-9999-d
  if d<=0:
-  v=ev(b,s)
+  v=ev(b,s,len(ms))
   if v>=be:return v
   a=max(a,v)
   if abs(ms[0][1]//4-ms[0][0]//4)!=2:return a
